@@ -86,4 +86,8 @@ public class Fruta implements Comparable<Fruta> {
             }
         }
     }
+    @Override
+    public String toString() {
+        return "Fruta: " + nombre + " | Terreno: " + terreno + " ha";
+    }
 }
