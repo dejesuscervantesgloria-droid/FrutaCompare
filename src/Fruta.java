@@ -6,8 +6,19 @@ public class Fruta implements Comparable<Fruta> {
     private String nombre;
     private double terreno;
     private ArrayList<Estimados> periodos;
+    private double limiteTerreno;
 
-    public Fruta(String nombre, double terreno) {
+
+    public Fruta(String nombre, double terreno, double limiteTerreno)throws RangoTerrenoException {
+
+        if (limiteTerreno > 10.0) {
+            throw new RangoTerrenoException("El límite de terreno asignado a una fruta nunca debe ser mayor a 10 hectáreas.");
+        }
+
+        if (terreno < 0.5 || terreno > limiteTerreno) {
+            throw new RangoTerrenoException("La extensión del terreno para " + nombre +
+                    " debe ser un valor de 0.5 hasta el límite de " + limiteTerreno + " ha.");
+        }
         this.nombre = nombre;
         this.terreno = terreno;
         this.periodos = new ArrayList<>();
@@ -44,11 +55,18 @@ public class Fruta implements Comparable<Fruta> {
     public void setNombre(String nombre) { this.nombre = nombre; }
 
     public double getTerreno() { return terreno; }
-    public void setTerreno(double terreno) { this.terreno = terreno; }
-
+    public void setTerreno(double terreno) throws RangoTerrenoException {if (terreno < 0.5 || terreno > limiteTerreno)  {
+        throw new RangoTerrenoException("Terreno fuera de los límites permitidos (0.5 a " + limiteTerreno + ").");
+    }
+        this.terreno = terreno; }
+    public double getLimiteTerreno() { return limiteTerreno; }
 
     public void addPeriodo(Estimados estimado) {
-        periodos.add(estimado);
+        if (!periodos.contains(estimado)) {
+            periodos.add(estimado);
+        } else {
+            System.out.println("El periodo " + estimado.getPeriodo() + " ya está registrado para esta fruta.");
+        }
     }
 
 
@@ -61,11 +79,21 @@ public class Fruta implements Comparable<Fruta> {
         System.out.println("Periodo no encontrado.");
         return 0;
     }
+    public boolean removePeriodo(String periodo) {
+        for (Estimados e : periodos) {
+            if (e.getPeriodo().equals(periodo)) {
+                periodos.remove(e);
+                return true;
+            }
+        }
+        System.out.println("No se encontró el periodo " + periodo + " para eliminar.");
+        return false;
+    }
 
     public double getGananciasPeriodo(String periodo) {
         for (Estimados e : periodos) {
             if (e.getPeriodo().equals(periodo)) {
-                return e.getGanancias();
+                return e.getGanancias() * this.terreno;
             }
         }
         System.out.println("Periodo no encontrado.");
